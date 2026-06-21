@@ -1,0 +1,176 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Inventory Purchases</h1>
+    <p class="brand-subtext" style="font-size: 0.9rem; margin-top: 4px;">Record and view raw material purchases from suppliers.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary" data-open-modal="import-csv-modal" id="btn-import-purchases">
+      <ion-icon name="cloud-upload-outline"></ion-icon>
+      <span>Import CSV</span>
+    </button>
+    <button class="btn btn-primary" data-open-modal="add-purchase-modal" id="btn-add-purchase">
+      <ion-icon name="add-outline"></ion-icon>
+      <span>Record Purchase</span>
+    </button>
+  </div>
+</div>
+
+<!-- Purchases List Card -->
+<div class="card">
+  <% if (purchases && purchases.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Purchase Date</th>
+            <th>Supplier</th>
+            <th>Items Purchased</th>
+            <th class="text-right">Total Cost</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% purchases.forEach(purchase => { %>
+            <tr>
+              <td><%= purchase.id %></td>
+              <td style="font-weight: 600;"><%= purchase.inventory_date %></td>
+              <td><%= purchase.suppliers ? purchase.suppliers.name : 'N/A' %></td>
+              <td>
+                <ul style="padding-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary);">
+                  <% if (purchase.details && purchase.details.length > 0) { %>
+                    <% purchase.details.forEach(d => { %>
+                      <li>
+                        <strong><%= d.materials ? d.materials.name : 'Unknown' %></strong>: 
+                        <%= d.quantity %> <%= d.materials ? d.materials.unit : '' %> 
+                        @ <%= (d.unit_cost || 0).toLocaleString('vi-VN') %> đ 
+                        (Total: <%= (d.total_cost || 0).toLocaleString('vi-VN') %> đ)
+                      </li>
+                    <% }); %>
+                  <% } else { %>
+                    <li style="list-style: none; margin-left: -1.25rem; color: var(--text-muted);">No items recorded</li>
+                  <% } %>
+                </ul>
+              </td>
+              <td class="text-right" style="font-weight: 700; color: var(--color-secondary);">
+                <%= (purchase.total_cost || 0).toLocaleString('vi-VN') %> đ
+              </td>
+              <td class="text-right">
+                <form action="/purchases/delete/<%= purchase.id %>" method="POST" class="confirm-delete-form d-inline" data-entity="Purchase Receipt ID <%= purchase.id %>" id="delete-purchase-form-<%= purchase.id %>">
+                  <button type="submit" class="btn btn-danger btn-sm" id="btn-delete-purchase-<%= purchase.id %>" style="padding: 4px 8px; font-size: 0.8rem; height: auto;">
+                    <ion-icon name="trash-outline"></ion-icon> Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="text-center text-muted" style="padding: 4rem 0;">
+      <ion-icon name="cart-outline" style="font-size: 3rem; color: var(--text-muted);"></ion-icon>
+      <p style="margin-top: 15px; font-size: 1.1rem;">No purchase records registered yet.</p>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Click "Record Purchase" to add items or "Import CSV" to upload multiple purchases.</p>
+    </div>
+  <% } %>
+</div>
+
+<!-- Add Purchase Modal -->
+<div class="modal-overlay" id="add-purchase-modal">
+  <div class="modal-container" style="max-width: 800px;">
+    <button class="modal-close" data-close-modal="add-purchase-modal">&times;</button>
+    <h3 class="mb-4" style="font-size: 1.25rem;">Record New Purchase</h3>
+    
+    <form action="/purchases/add" method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="purchase-date">Purchase Date</label>
+          <input type="date" id="purchase-date" name="inventory_date" class="form-control" value="<%= new Date().toISOString().substring(0, 10) %>" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="purchase-supplier">Supplier</label>
+          <select id="purchase-supplier" name="supplier_id" class="form-control" required>
+            <option value="" disabled selected>-- Select Supplier --</option>
+            <% suppliers.forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }); %>
+          </select>
+        </div>
+      </div>
+      
+      <h4 class="mt-4 mb-2" style="font-size: 1rem; color: var(--text-secondary);">Items and Quantities purchased</h4>
+      
+      <div class="table-responsive" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Unit</th>
+              <th style="width: 140px;">Quantity</th>
+              <th style="width: 180px;">Unit Cost (đ)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% materials.forEach(m => { %>
+              <tr>
+                <td style="font-weight: 600;"><%= m.name %></td>
+                <td><span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-secondary);"><%= m.unit %></span></td>
+                <td>
+                  <input type="number" name="qty_<%= m.id %>" class="form-control" style="padding: 6px 10px;" min="0" value="0">
+                </td>
+                <td>
+                  <input type="number" name="cost_<%= m.id %>" class="form-control" style="padding: 6px 10px;" min="0" value="0" step="any">
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="d-flex justify-end gap-2" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" data-close-modal="add-purchase-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Receipt</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Import CSV Modal -->
+<div class="modal-overlay" id="import-csv-modal">
+  <div class="modal-container">
+    <button class="modal-close" data-close-modal="import-csv-modal">&times;</button>
+    <h3 class="mb-4" style="font-size: 1.25rem;">Import Purchases via CSV</h3>
+    
+    <div style="background: rgba(255, 152, 0, 0.05); border: 1px solid rgba(255, 152, 0, 0.2); border-radius: var(--border-radius-md); padding: 1rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+      <p style="font-weight: 600; color: var(--color-secondary); margin-bottom: 6px;">CSV File Format Instructions:</p>
+      <p>The CSV file should contain a header row and follow this structure:</p>
+      <code style="display: block; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px; color: var(--color-warning); font-size: 0.8rem; margin: 6px 0; word-break: break-all;">
+        inventory_date,supplier_name,material_name,quantity,unit_cost
+      </code>
+      <p>Example row:</p>
+      <code style="display: block; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px; color: var(--color-success); font-size: 0.8rem; margin-top: 4px; word-break: break-all;">
+        2026-06-20,Nông Trại Chili Đà Lạt,Ớt,500,25000
+      </code>
+    </div>
+    
+    <form action="/purchases/import" method="POST" enctype="multipart/form-data">
+      <div class="csv-import-box">
+        <ion-icon name="cloud-upload" class="csv-import-icon"></ion-icon>
+        <p class="csv-import-text">Drag and drop CSV here or click to browse</p>
+        <p class="csv-import-help">Maximum file size: 5MB (.csv format)</p>
+        <input type="file" name="csv_file" accept=".csv" required>
+      </div>
+      
+      <div class="d-flex justify-end gap-2" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" data-close-modal="import-csv-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Start Import</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

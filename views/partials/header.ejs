@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — Tương Ớt Cán Thành</title>
+  <!-- SEO Tags -->
+  <meta name="description" content="Hệ thống quản lý kho và chi phí cho xưởng sản xuất Tương Ớt Cán Thành">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Ionicons for modern icons -->
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <img src="/images/logo.png" alt="Logo Cán Thành" class="brand-logo">
+        <div>
+          <span class="brand-text">Cán Thành</span>
+          <span class="brand-subtext">Inventory & Costs</span>
+        </div>
+      </div>
+      
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="/dashboard" class="nav-link <%= activePage === 'dashboard' ? 'active' : '' %>" id="nav-dashboard">
+            <span class="d-flex"><ion-icon name="grid-outline"></ion-icon></span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/materials" class="nav-link <%= activePage === 'materials' ? 'active' : '' %>" id="nav-materials">
+            <span class="d-flex"><ion-icon name="leaf-outline"></ion-icon></span>
+            <span>Materials</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/suppliers" class="nav-link <%= activePage === 'suppliers' ? 'active' : '' %>" id="nav-suppliers">
+            <span class="d-flex"><ion-icon name="people-outline"></ion-icon></span>
+            <span>Suppliers</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/purchases" class="nav-link <%= activePage === 'purchases' ? 'active' : '' %>" id="nav-purchases">
+            <span class="d-flex"><ion-icon name="cart-outline"></ion-icon></span>
+            <span>Purchases</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/stocktakes" class="nav-link <%= activePage === 'stocktakes' ? 'active' : '' %>" id="nav-stocktakes">
+            <span class="d-flex"><ion-icon name="cube-outline"></ion-icon></span>
+            <span>Stocktakes</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/finished-goods" class="nav-link <%= activePage === 'finished-goods' ? 'active' : '' %>" id="nav-finished-goods">
+            <span class="d-flex"><ion-icon name="wine-outline"></ion-icon></span>
+            <span>Finished Goods</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/reports" class="nav-link <%= activePage === 'reports' ? 'active' : '' %>" id="nav-reports">
+            <span class="d-flex"><ion-icon name="bar-chart-outline"></ion-icon></span>
+            <span>Reporting</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/logout" class="nav-link" id="nav-logout">
+            <span class="d-flex" style="color: var(--color-danger);"><ion-icon name="log-out-outline"></ion-icon></span>
+            <span style="color: var(--color-danger);">Sign Out</span>
+          </a>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-details">
+            <span class="user-name">Administrator</span>
+            <span class="user-role">Manager Account</span>
+          </div>
+          <form action="/logout" method="GET" class="d-flex">
+            <button type="submit" class="btn-logout" title="Sign Out">
+              <ion-icon name="log-out-outline" size="large"></ion-icon>
+            </button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <% if (typeof success_msg !== 'undefined' && success_msg && success_msg.length > 0) { %>
+        <div class="alert alert-success">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <span><%= success_msg %></span>
+        </div>
+      <% } %>
+      <% if (typeof error_msg !== 'undefined' && error_msg && error_msg.length > 0) { %>
+        <div class="alert alert-danger">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span><%= error_msg %></span>
+        </div>
+      <% } %>

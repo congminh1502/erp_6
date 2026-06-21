@@ -1,0 +1,150 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard Overview</h1>
+    <p class="brand-subtext" style="font-size: 0.9rem; margin-top: 4px;">Welcome back! Here is a summary of the Can Thanh inventory.</p>
+  </div>
+  <div class="page-actions">
+    <a href="/stocktakes" class="btn btn-primary" id="btn-quick-stocktake">
+      <ion-icon name="add-circle-outline"></ion-icon>
+      <span>New Stocktake</span>
+    </a>
+  </div>
+</div>
+
+<!-- Metrics Summary Cards -->
+<div class="metrics-grid">
+  <!-- Raw Chili Derived Stock -->
+  <div class="stat-card primary">
+    <div class="stat-info">
+      <span class="stat-label">Total Chili Stock</span>
+      <span class="stat-value" id="dash-chili-stock"><%= totalChili.toLocaleString('vi-VN') %> kg</span>
+    </div>
+    <div class="stat-icon-wrapper">
+      <ion-icon name="flame-outline"></ion-icon>
+    </div>
+  </div>
+
+  <!-- Total Purchases Month -->
+  <div class="stat-card secondary">
+    <div class="stat-info">
+      <span class="stat-label">Purchases (Month)</span>
+      <span class="stat-value" id="dash-purchases-cost"><%= monthlyPurchases.toLocaleString('vi-VN') %> đ</span>
+    </div>
+    <div class="stat-icon-wrapper">
+      <ion-icon name="cash-outline"></ion-icon>
+    </div>
+  </div>
+
+  <!-- Finished Goods Stock -->
+  <div class="stat-card success">
+    <div class="stat-info">
+      <span class="stat-label">Finished Goods</span>
+      <span class="stat-value" id="dash-fg-volume"><%= fgVolume.toFixed(1) %> L (5L eq)</span>
+    </div>
+    <div class="stat-icon-wrapper">
+      <ion-icon name="beer-outline"></ion-icon>
+    </div>
+  </div>
+
+  <!-- Materials & Suppliers counts -->
+  <div class="stat-card info">
+    <div class="stat-info">
+      <span class="stat-label">Materials / Suppliers</span>
+      <span class="stat-value"><%= materialsCount %> / <%= suppliersCount %></span>
+    </div>
+    <div class="stat-icon-wrapper">
+      <ion-icon name="shapes-outline"></ion-icon>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Chili Drum Stock Breakdown -->
+  <div class="card chili-calculator-card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <ion-icon name="calculator-outline" style="color: var(--color-secondary);"></ion-icon>
+        Chili Inventory Breakdown
+      </h3>
+    </div>
+    <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 1rem;">
+      Chili stock is not tracked directly. It is derived from drum counts in the latest stocktake (<%= latestStocktakeDate ? latestStocktakeDate : 'N/A' %>):
+    </p>
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Drum Category</th>
+            <th class="text-right">Quantity</th>
+            <th class="text-right">Factor (kg)</th>
+            <th class="text-right">Subtotal (kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% drumCounts.forEach(drum => { %>
+            <tr>
+              <td><%= drum.name %></td>
+              <td class="text-right"><%= drum.qty %></td>
+              <td class="text-right"><%= drum.factor %></td>
+              <td class="text-right" style="color: var(--color-secondary); font-weight: 600;"><%= (drum.qty * drum.factor).toLocaleString('vi-VN') %></td>
+            </tr>
+          <% }); %>
+          <tr style="border-top: 2px solid var(--border-color); font-weight: 700;">
+            <td colspan="3" style="font-size: 1rem; color: #fff;">Calculated Total Chili:</td>
+            <td class="text-right" style="font-size: 1.1rem; color: var(--color-primary);"><%= totalChili.toLocaleString('vi-VN') %> kg</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="formula-display">
+      Formula: (Phi trắng dồn * 130) + (Phi trắng chưa dồn * 100) + (Phi tròn dồn * 105) + (Phi tròn chưa dồn * 80) + (Phi xanh đỏ dồn * 120) + (Phi xanh đỏ chưa dồn * 100)
+    </div>
+  </div>
+
+  <!-- Quick Navigation & Recent Transactions -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <ion-icon name="list-circle-outline" style="color: var(--color-primary);"></ion-icon>
+        Recent Purchases
+      </h3>
+    </div>
+    
+    <% if (latestPurchases && latestPurchases.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Supplier</th>
+              <th class="text-right">Total Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% latestPurchases.forEach(p => { %>
+              <tr>
+                <td><%= p.inventory_date %></td>
+                <td><%= p.suppliers ? p.suppliers.name : 'Unknown' %></td>
+                <td class="text-right"><%= (p.total_cost || 0).toLocaleString('vi-VN') %> đ</td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="text-center text-muted" style="padding: 2rem 0;">
+        <ion-icon name="file-tray-outline" size="large"></ion-icon>
+        <p style="margin-top: 10px;">No purchase records found.</p>
+      </div>
+    <% } %>
+    
+    <div class="d-flex justify-between mt-4">
+      <a href="/purchases" class="action-link action-link-edit">View All Purchases &rarr;</a>
+      <a href="/reports" class="action-link action-link-edit">View Cost Analytics &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

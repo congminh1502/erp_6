@@ -1,0 +1,216 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Inventory & Cost Reporting</h1>
+    <p class="brand-subtext" style="font-size: 0.9rem; margin-top: 4px;">Interactive analysis of purchases, supplier allocations, and historical stock trends.</p>
+  </div>
+</div>
+
+<!-- Graphs Grid -->
+<div class="grid-2">
+  <!-- Purchase Costs by Month -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <ion-icon name="trending-up-outline" style="color: var(--color-secondary);"></ion-icon>
+        Purchase Trends (Monthly)
+      </h3>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="monthlyPurchasesChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Purchase Costs by Supplier -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <ion-icon name="pie-chart-outline" style="color: var(--color-info);"></ion-icon>
+        Supplier Allocation (Total Cost)
+      </h3>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="supplierAllocationChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2 mt-4" style="margin-top: 2rem;">
+  <!-- Chili Inventory Trend -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <ion-icon name="flame-outline" style="color: var(--color-primary);"></ion-icon>
+        Derived Chili Stock Trend (kg)
+      </h3>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chiliTrendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Finished Goods Inventory Trend -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        <ion-icon name="beer-outline" style="color: var(--color-success);"></ion-icon>
+        Finished Goods Volume Trend (L eq)
+      </h3>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="fgTrendChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Load Chart.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Shared chart configurations
+    Chart.defaults.color = '#9ea4b0';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.borderColor = '#282835';
+
+    // Parse data injected from EJS
+    const monthlyPurchasesData = <%- JSON.stringify(monthlyPurchasesData || []) %>;
+    const supplierAllocationData = <%- JSON.stringify(supplierAllocationData || []) %>;
+    const chiliTrendData = <%- JSON.stringify(chiliTrendData || []) %>;
+    const fgTrendData = <%- JSON.stringify(fgTrendData || []) %>;
+
+    // 1. Monthly Purchases Chart (Bar)
+    if (monthlyPurchasesData.length > 0) {
+      new Chart(document.getElementById('monthlyPurchasesChart'), {
+        type: 'bar',
+        data: {
+          labels: monthlyPurchasesData.map(d => d.month),
+          datasets: [{
+            label: 'Total Purchases (đ)',
+            data: monthlyPurchasesData.map(d => d.total),
+            backgroundColor: 'rgba(255, 152, 0, 0.65)',
+            borderColor: '#ff9800',
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return value.toLocaleString('vi-VN') + ' đ';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 2. Supplier Allocation Chart (Doughnut)
+    if (supplierAllocationData.length > 0) {
+      new Chart(document.getElementById('supplierAllocationChart'), {
+        type: 'doughnut',
+        data: {
+          labels: supplierAllocationData.map(d => d.supplier),
+          datasets: [{
+            data: supplierAllocationData.map(d => d.total),
+            backgroundColor: [
+              '#e53935',
+              '#ff9800',
+              '#2196f3',
+              '#4caf50',
+              '#9c27b0',
+              '#00bcd4'
+            ],
+            borderWidth: 1,
+            borderColor: '#16161e'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right'
+            }
+          }
+        }
+      });
+    }
+
+    // 3. Derived Chili Stock Trend (Line)
+    if (chiliTrendData.length > 0) {
+      new Chart(document.getElementById('chiliTrendChart'), {
+        type: 'line',
+        data: {
+          labels: chiliTrendData.map(d => d.date),
+          datasets: [{
+            label: 'Chili Stock (kg)',
+            data: chiliTrendData.map(d => d.total),
+            borderColor: '#e53935',
+            backgroundColor: 'rgba(229, 57, 53, 0.1)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2,
+            pointBackgroundColor: '#e53935'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) { return value.toLocaleString('vi-VN') + ' kg'; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 4. Finished Goods Stock Trend (Line)
+    if (fgTrendData.length > 0) {
+      new Chart(document.getElementById('fgTrendChart'), {
+        type: 'line',
+        data: {
+          labels: fgTrendData.map(d => d.date),
+          datasets: [{
+            label: 'Finished Goods (L eq)',
+            data: fgTrendData.map(d => d.total),
+            borderColor: '#4caf50',
+            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2,
+            pointBackgroundColor: '#4caf50'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) { return value.toLocaleString('vi-VN') + ' L'; }
+              }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>
